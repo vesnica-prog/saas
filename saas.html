@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Unicorn AI SaaS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: #0f172a;
+        color: white;
+      }
+
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        background: #111827;
+      }
+
+      button {
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .primary {
+        background: #22c55e;
+        color: black;
+        font-weight: bold;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .card {
+        background: #1f2937;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 12px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 8px;
+        border: none;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .badge {
+        background: #22c55e;
+        color: black;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAV -->
+    <div class="nav">
+      <div><b>🦄 AI UNICORN SaaS</b> <span class="badge">AUTONOMOUS</span></div>
+      <div>
+        <button onclick="show('agent')">AI Agent</button>
+        <button onclick="show('chat')">Chat</button>
+        <button onclick="show('market')">Market</button>
+        <button onclick="show('dash')">Dashboard</button>
+      </div>
+    </div>
+
+    <!-- AI AGENT -->
+    <div class="container" id="agent">
+      <h2>🧠 Autonomous AI Agent</h2>
+
+      <textarea
+        id="prompt"
+        placeholder="Ask AI to earn money, create gigs, sell..."
+      ></textarea>
+      <button class="primary" onclick="runAgent()">Run Agent</button>
+
+      <div class="card" id="agentOut">AI thinking...</div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="container hidden" id="chat">
+      <h2>💬 AI Chat System</h2>
+
+      <div id="messages" class="card"></div>
+
+      <input id="msg" placeholder="talk to AI agent" />
+      <button class="primary" onclick="sendMsg()">Send</button>
+    </div>
+
+    <!-- MARKET -->
+    <div class="container hidden" id="market">
+      <h2>💼 Marketplace</h2>
+
+      <div id="gigs"></div>
+
+      <h3>Create Gig</h3>
+      <input id="title" placeholder="gig title" />
+      <input id="price" placeholder="price" />
+
+      <button class="primary" onclick="createGig()">Create</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="container hidden" id="dash">
+      <h2>📊 Unicorn Dashboard</h2>
+
+      <div id="stats"></div>
+
+      <button class="primary" onclick="stripe()">Upgrade to Pro ($29)</button>
+    </div>
+
+    <script>
+      /* =========================
+   STATE (SIMULATED BACKEND)
+========================= */
+
+      let gigs = [];
+      let messages = [];
+      let revenue = 0;
+
+      /* =========================
+   AUTONOMOUS AI AGENT
+========================= */
+
+      function runAgent() {
+        const input = prompt.value;
+
+        // 🤖 MOCK AUTONOMOUS AI DECISION ENGINE
+        let response = "";
+
+        if (input.includes("money") || input.includes("sell")) {
+          response = `
+AGENT ACTION: SELL MODE 💰
+
+- Creating high value gig...
+- Suggested price: $79
+- Strategy: urgency + premium positioning
+- Next step: trigger checkout
+`;
+          revenue += 79;
+        } else {
+          response = `
+AGENT ACTION: THINK MODE 🧠
+
+- Analyzing request: ${input}
+- Suggestion: build SaaS funnel
+- Optimization score: 91%
+`;
+        }
+
+        agentOut.innerText = response;
+
+        /* REAL BACKEND HOOK:
+  fetch("/api/agent", {
+    method: "POST",
+    body: JSON.stringify({ input })
+  })
+  */
+      }
+
+      /* =========================
+   CHAT (AI ASSISTANT)
+========================= */
+
+      function sendMsg() {
+        messages.push(msg.value);
+        msg.value = "";
+        renderChat();
+      }
+
+      function renderChat() {
+        document.getElementById("messages").innerHTML = messages
+          .map((m) => `<div>💬 ${m}</div>`)
+          .join("");
+      }
+
+      /* =========================
+   MARKETPLACE
+========================= */
+
+      function createGig() {
+        gigs.push({
+          title: title.value,
+          price: price.value,
+        });
+
+        renderGigs();
+      }
+
+      function renderGigs() {
+        document.getElementById("gigs").innerHTML = gigs
+          .map(
+            (g) => `
+      <div class="card">
+        <h3>${g.title}</h3>
+        <p>$${g.price}</p>
+        <button onclick="buy()">Buy (Stripe)</button>
+      </div>
+    `,
+          )
+          .join("");
+      }
+
+      function buy() {
+        revenue += 29;
+        alert("Stripe checkout hook (backend ready)");
+      }
+
+      /* =========================
+   DASHBOARD
+========================= */
+
+      function renderDash() {
+        document.getElementById("stats").innerHTML = `
+    <div class="card">Revenue: $${revenue}</div>
+    <div class="card">Gigs: ${gigs.length}</div>
+    <div class="card">Messages: ${messages.length}</div>
+    <div class="card">AI Agent: ACTIVE</div>
+  `;
+      }
+
+      /* =========================
+   NAVIGATION
+========================= */
+
+      function show(x) {
+        ["agent", "chat", "market", "dash"].forEach((i) =>
+          document.getElementById(i).classList.add("hidden"),
+        );
+
+        document.getElementById(x).classList.remove("hidden");
+
+        if (x === "dash") renderDash();
+        if (x === "market") renderGigs();
+      }
+
+      /* INIT */
+      renderChat();
+      renderGigs();
+    </script>
+  </body>
+</html>
